@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مُيسر أكاديمي</title>
+<style>
+:root{--navy:#1a365d;--teal:#13696a;--bg:#f5f7fa;--card:#fff;--text:#172033;--muted:#687386;--line:#e5e9ef;--gold:#d6a84f;--danger:#b54a4a;--ok:#287c5b;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:260px;background:var(--navy);color:#fff;padding:24px 16px;position:fixed;right:0;top:0;bottom:0;z-index:5}
+.brand{font-size:24px;font-weight:800;padding:8px 12px 28px}.brand small{display:block;font-size:11px;opacity:.65;font-weight:400;margin-top:5px}
+.nav button{width:100%;text-align:right;background:transparent;color:#dfe8f5;padding:13px 14px;border-radius:12px;margin:3px 0}.nav button.active,.nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.main{margin-right:260px;width:calc(100% - 260px);padding:28px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.title h1{margin:0;font-size:28px}.title p{margin:6px 0;color:var(--muted)}
+.avatar{background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 3px 15px rgba(20,40,70,.04)}.click{cursor:pointer;transition:.18s}.click:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(20,40,70,.08)}
+.stat b{font-size:27px;display:block;margin-top:8px}.muted{color:var(--muted);font-size:13px}.section{margin-top:24px}.section h2{font-size:18px;margin:0 0 13px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.quick .card{min-height:120px}.icon{font-size:25px;margin-bottom:10px}
+.table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}.table th,.table td{padding:14px;border-bottom:1px solid var(--line);text-align:right}.table th{background:#f8fafc;color:#596579;font-size:13px}.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef3f8;font-size:12px}.badge.ok{background:#e9f6ef;color:var(--ok)}.badge.warn{background:#fff5df;color:#8a641e}
+.btn{padding:10px 15px;border-radius:11px;background:var(--navy);color:#fff}.btn.secondary{background:#eef2f6;color:var(--navy)}.btn.teal{background:var(--teal)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.form{display:grid;gap:14px;max-width:850px}.form label{font-size:13px;font-weight:700}.form input,.form textarea,.form select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px}.form textarea{min-height:260px;resize:vertical}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px}.toolbtn{background:#fff;border:1px solid var(--line);padding:8px 11px;border-radius:9px}
+.stars{display:flex;gap:2px;direction:ltr}.star{background:none;color:#c7cdd6;font-size:22px;padding:0}.star.on{color:var(--gold)}
+.notice{padding:14px;border-radius:12px;background:#eef7f6;color:#215f5f;margin-bottom:16px}.empty{padding:40px;text-align:center;color:var(--muted)}
+.mobile-nav{display:none}
+@media(max-width:950px){.sidebar{width:210px}.main{margin-right:210px;width:calc(100% - 210px)}.grid,.quick{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{display:none}.main{margin:0;width:100%;padding:18px 14px;padding-bottom:80px}.grid,.quick{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:10;justify-content:space-around;padding:8px}.mobile-nav button{background:none;font-size:11px;color:var(--muted)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">مُيسر أكاديمي<small>مساعدك في إعداد التقارير والبحوث</small></div>
+  <div class="nav" id="nav"></div>
+</aside>
+<main class="main">
+  <div class="top"><div class="title"><h1 id="pageTitle"></h1><p id="pageSub"></p></div><div class="avatar">طالبة إدارة أعمال</div></div>
+  <div id="view"></div>
+</main>
+</div>
+<div class="mobile-nav" id="mobileNav"></div>
+<script>
+const navItems=[
+ ['home','الرئيسية'],['reports','تقاريري'],['sources','المصادر'],['library','مكتبتي'],
+ ['tools','أدواتي'],['deadlines','المواعيد'],['account','حسابي']
+];
+const toolItems=[['proof','التدقيق اللغوي','تصحيح الأخطاء اللغوية والإملائية'],['format','التنسيق النصي','تنسيق العناوين والفقرات والمسافات'],['citation','المراجع والاقتباس','إدارة المراجع وأنماط التوثيق'],['similarity','فحص التشابه','مراجعة التشابه والاقتباسات'],['ai','تحليل المحتوى','مؤشرات احتمالية المحتوى المنشأ بالذكاء الاصطناعي']];
+
+let state={page:'home',reports:[
+ {name:'تقرير التسويق الرقمي',course:'التسويق',date:'2026-08-21',time:'11:59 م',status:'قيد العمل',stars:4},
+ {name:'بحث ريادة الأعمال',course:'ريادة الأعمال',date:'2026-08-26',time:'5:00 م',status:'مسودة',stars:3},
+ {name:'التقرير المالي',course:'الإدارة المالية',date:'2026-09-02',time:'12:00 م',status:'مكتمل',stars:5}
+],saved:[]};
+
+function setPage(p){state.page=p;render()}
+function nav(){return navItems.map(([id,t])=>`<button class="${state.page===id?'active':''}" onclick="setPage('${id}')">${t}</button>`).join('')}
+function render(){
+ document.getElementById('nav').innerHTML=nav();
+ document.getElementById('mobileNav').innerHTML=navItems.slice(0,5).map(([id,t])=>`<button onclick="setPage('${id}')">${t}</button>`).join('');
+ const titles={home:['مرحبًا بك في مُيسر أكاديمي','كل أدواتك الأكاديمية في مكان واحد'],reports:['تقاريري','أنشئي تقاريرك وتابعي تقدمها'],sources:['المصادر','ابحثي عن المصادر واحفظيها'],library:['مكتبتي','مصادرك وتقاريرك المحفوظة'],tools:['أدواتي','أدوات تساعدك على تحسين تقريرك'],deadlines:['مواعيد التقارير','تابعي مواعيد التسليم والأولويات'],account:['حسابي','إدارة معلوماتك وتفضيلاتك']};
+ let t=titles[state.page]||['مُيسر أكاديمي',''];document.getElementById('pageTitle').textContent=t[0];document.getElementById('pageSub').textContent=t[1];
+ const views={home:home,reports:reports,sources:sources,library:library,tools:tools,deadlines:deadlines,account:account,proof:proof,format:format,citation:citation,similarity:similarity,ai:ai};
+ document.getElementById('view').innerHTML=(views[state.page]||home)();
+}
+function home(){return `
+<div class="grid">
+<div class="card stat"><span class="muted">التقارير</span><b>${state.reports.length}</b><span class="muted">إجمالي التقارير</span></div>
+<div class="card stat"><span class="muted">المواعيد القادمة</span><b>3</b><span class="muted">تحتاج متابعة</span></div>
+<div class="card stat"><span class="muted">المصادر المحفوظة</span><b>18</b><span class="muted">مصدرًا موثوقًا</span></div>
+<div class="card stat"><span class="muted">التقدم</span><b>72%</b><span class="muted">هذا الأسبوع</span></div>
+</div>
+<div class="section"><h2>الوصول السريع</h2><div class="quick">
+${[['reports','التقارير','أنشئي وتابعي تقاريرك','📝'],['sources','المصادر','ابحثي واحفظي المصادر','📚'],['deadlines','المواعيد','جدول التسليم والتذكيرات','⭐'],['proof','التدقيق اللغوي','راجعي النص لغويًا','✓'],['format','التنسيق النصي','حسّني شكل التقرير','Aa'],['similarity','فحص التشابه','راجعي نسبة التشابه','%'],['ai','تحليل المحتوى','مؤشرات محتوى الذكاء الاصطناعي','✦'],['library','مكتبتي','كل ملفاتك المحفوظة','▣']].map(x=>`<div class="card click" onclick="setPage('${x[0]}')"><div class="icon">${x[3]}</div><b>${x[1]}</b><div class="muted">${x[2]}</div></div>`).join('')}
+</div></div>
+<div class="section"><h2>أقرب موعد</h2><div class="card"><b>تقرير التسويق الرقمي</b><p class="muted">التسليم: 21 أغسطس 2026 · 11:59 م</p><div class="actions"><button class="btn teal" onclick="setPage('reports')">فتح التقرير</button><button class="btn secondary" onclick="setPage('deadlines')">عرض المواعيد</button></div></div></div>`}
+function reports(){return `<div class="actions" style="margin-bottom:15px"><button class="btn" onclick="newReport()">+ تقرير جديد</button></div><div class="card"><table class="table"><thead><tr><th>التقرير</th><th>المادة</th><th>التسليم</th><th>الحالة</th><th>الأولوية</th><th></th></tr></thead><tbody>${state.reports.map((r,i)=>`<tr><td><b>${r.name}</b></td><td>${r.course}</td><td>${r.date}<br>${r.time}</td><td><span class="badge ${r.status==='مكتمل'?'ok':r.status==='قيد العمل'?'warn':''}">${r.status}</span></td><td>${stars(r.stars,i)}</td><td><button class="btn secondary" onclick="editReport(${i})">فتح</button></td></tr>`).join('')}</tbody></table></div>`}
+function stars(n,i){return `<div class="stars">${[1,2,3,4,5].map(s=>`<button class="star ${s<=n?'on':''}" onclick="setStar(${i},${s})">★</button>`).join('')}</div>`}
+function setStar(i,s){state.reports[i].stars=s;render()}
+function newReport(){state.reports.unshift({name:'تقرير جديد',course:'اختر المادة',date:'2026-09-10',time:'12:00 م',status:'مسودة',stars:1});render()}
+function editReport(i){let r=state.reports[i];document.getElementById('view').innerHTML=`<div class="card form"><label>اسم التقرير<input id="rn" value="${r.name}"></label><label>المادة<input id="rc" value="${r.course}"></label><label>النص<textarea id="rt" placeholder="ابدئي كتابة التقرير هنا..."></textarea></label><div class="actions"><button class="btn" onclick="saveReport(${i})">حفظ التقرير</button><button class="btn secondary" onclick="setPage('reports')">إلغاء</button></div></div>`}
+function saveReport(i){state.reports[i].name=document.getElementById('rn').value;state.reports[i].course=document.getElementById('rc').value;setPage('reports')}
+function sources(){return `<div class="card"><div class="actions"><input id="search" placeholder="ابحثي باسم كتاب، مقال، مجلة..." style="flex:1;min-width:220px;padding:12px;border:1px solid var(--line);border-radius:11px"><button class="btn" onclick="searchSources()">بحث</button></div></div><div class="section"><div class="grid" id="sourceGrid">${sourceCards()}</div></div>`}
+function sourceCards(){return [['أساسيات التسويق','كتاب جامعي','مرجع موثوق في مبادئ التسويق'],['إدارة الأعمال الحديثة','كتاب جامعي','مفاهيم الإدارة والاستراتيجية'],['مجلة الإدارة والاقتصاد','مجلة علمية','دراسات وأبحاث حديثة'],['ريادة الأعمال والابتكار','مقال علمي','الابتكار ونماذج الأعمال']].map((x,i)=>`<div class="card"><b>${x[0]}</b><p class="muted">${x[1]}</p><p>${x[2]}</p><button class="btn secondary" onclick="saveSource('${x[0]}')">حفظ في مكتبتي</button></div>`).join('')}
+function searchSources(){alert('تم تنفيذ البحث التجريبي. يمكنك استبدال مصدر البحث بواجهة API لاحقًا.')}
+function saveSource(x){state.saved.push(x);alert('تم حفظ المصدر في مكتبتك');}
+function library(){return `<div class="grid">${state.saved.length?state.saved.map(x=>`<div class="card"><b>${x}</b><p class="muted">مصدر محفوظ</p></div>`).join(''):`<div class="card empty" style="grid-column:1/-1">لم تحفظي مصادر بعد. اذهبي إلى صفحة المصادر لإضافة مصادر.</div>`}</div>`}
+function tools(){return `<div class="grid">${toolItems.map(x=>`<div class="card click" onclick="setPage('${x[0]}')"><div class="icon">✦</div><b>${x[1]}</b><p class="muted">${x[2]}</p></div>`).join('')}</div>`}
+function deadlines(){return `<div class="notice">⭐ استخدمي النجوم لتحديد أولوية كل تقرير. كلما زادت النجوم زادت الأولوية.</div><div class="card"><table class="table"><thead><tr><th>التقرير</th><th>المادة</th><th>تاريخ التسليم</th><th>الوقت</th><th>الحالة</th><th>الأولوية</th></tr></thead><tbody>${state.reports.map((r,i)=>`<tr><td><b>${r.name}</b></td><td>${r.course}</td><td>${r.date}</td><td>${r.time}</td><td>${r.status}</td><td>${stars(r.stars,i)}</td></tr>`).join('')}</tbody></table></div>`}
+function account(){return `<div class="card form"><label>اسم الطالبة<input value="طالبة مُيسر" ></label><label>الجامعة<input value="جامعتي"></label><label>التخصص<input value="إدارة أعمال"></label><label>المستوى<input value="البكالوريوس"></label><button class="btn">حفظ التغييرات</button></div>`}
+function proof(){return toolEditor('التدقيق اللغوي','اكتبي أو الصقي النص هنا، ثم اضغطي فحص النص.','فحص لغوي')}
+function format(){return `<div class="card"><div class="toolbar"><button class="toolbtn" onclick="fmt('bold')"><b>B</b></button><button class="toolbtn" onclick="fmt('italic')"><i>I</i></button><button class="toolbtn" onclick="fmt('rtl')">RTL</button><button class="toolbtn" onclick="fmt('heading')">عنوان</button><button class="toolbtn" onclick="fmt('spacing')">تباعد</button></div><textarea id="editor" style="width:100%;min-height:360px;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px" placeholder="الصقي نص التقرير هنا..."></textarea><div class="actions" style="margin-top:12px"><button class="btn" onclick="alert('تم تطبيق التنسيق التجريبي')">تطبيق التنسيق</button></div></div>`}
+function fmt(x){let e=document.getElementById('editor');if(x==='rtl')e.dir='rtl';if(x==='bold')e.style.fontWeight='700';if(x==='italic')e.style.fontStyle='italic';if(x==='heading')e.style.fontSize='20px';if(x==='spacing')e.style.lineHeight='2'}
+function toolEditor(title,ph,btn){return `<div class="card form"><div class="notice">هذه نسخة أولية من الأداة. التحليل المتقدم يحتاج ربط خدمة AI/API لاحقًا.</div><textarea id="toolText" placeholder="${ph}"></textarea><button class="btn teal" onclick="alert('تم فحص النص تجريبيًا. يمكنك لاحقًا ربط محرك تدقيق لغوي حقيقي.')">${btn}</button></div>`}
+function citation(){return `<div class="card form"><label>عنوان المصدر<input placeholder="مثال: أساسيات التسويق"></label><label>اسم المؤلف<input placeholder="اسم المؤلف"></label><label>السنة<input placeholder="2026"></label><label>نمط التوثيق<select><option>APA 7</option><option>MLA</option><option>Chicago</option></select></label><button class="btn" onclick="alert('تم إنشاء مرجع تجريبي')">إنشاء المرجع</button></div>`}
+function similarity(){return `<div class="card"><div class="notice">ارفقي نص التقرير أو الصقيه هنا للحصول على قراءة أولية للتشابه. هذه الواجهة التجريبية لا تدّعي نتيجة حقيقية بدون محرك فحص خارجي.</div><textarea id="sim" style="width:100%;min-height:280px;border:1px solid var(--line);border-radius:12px;padding:14px"></textarea><div class="actions" style="margin-top:12px"><button class="btn" onclick="alert('تم تشغيل الفحص التجريبي')">فحص التشابه</button></div></div>`}
+function ai(){return `<div class="card"><div class="notice">تحليل احتمالية المحتوى المنشأ بالذكاء الاصطناعي يحتاج نموذجًا متخصصًا وربط API. الواجهة جاهزة للربط.</div><textarea style="width:100%;min-height:280px;border:1px solid var(--line);border-radius:12px;padding:14px" placeholder="الصقي النص هنا..."></textarea><div class="actions" style="margin-top:12px"><button class="btn teal" onclick="alert('الواجهة جاهزة للربط بمحرك التحليل')">تحليل المحتوى</button></div></div>`}
+render();
+</script>
+</body></html>
